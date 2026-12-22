@@ -2,8 +2,8 @@ from torch.utils.data import Sampler
 import numpy as np
 import random
 from typing import List, Iterator
-import torchaudio
 import os
+from e2e_st.audio.audio_preprocessor import get_audio_duration
 
 class DurationBucketSampler(Sampler):
     """
@@ -42,9 +42,7 @@ class DurationBucketSampler(Sampler):
             audio_path = self.dataset.samples[idx][0]
             if not os.path.isfile(audio_path):
                 raise FileNotFoundError(f"Audio file not found: {audio_path}")
-            info = torchaudio.info(audio_path)
-            duration = info.num_frames / info.sample_rate
-            durations.append(duration)
+            durations.append(get_audio_duration(audio_path))
         return durations
     
     def _create_natural_buckets(self):
