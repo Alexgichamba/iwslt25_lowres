@@ -2,6 +2,11 @@
 import torch
 import torchaudio
 from abc import ABC, abstractmethod
+from torchcodec.decoders import AudioDecoder
+
+def get_audio_duration(audio_path: str) -> float:
+    """Get audio length in seconds from the file's metadata, without decoding it"""
+    return AudioDecoder(audio_path).metadata.duration_seconds_from_header
 
 class AbstractAudioPreprocessor(ABC):
     @abstractmethod
@@ -58,8 +63,7 @@ class LogMelSpec(AbstractAudioPreprocessor):
         """Get audio length in seconds without computing the full spectrogram"""
         
         # Load audio metadata only (faster than loading the full audio)
-        info = torchaudio.info(audio_path)
-        return info.num_frames / info.sample_rate
+        return get_audio_duration(audio_path)
 
 class RawAudio(AbstractAudioPreprocessor):
     "Load raw audio waveform"
@@ -85,5 +89,4 @@ class RawAudio(AbstractAudioPreprocessor):
         """Get audio length in seconds without computing the full spectrogram"""
         
         # Load audio metadata only (faster than loading the full audio)
-        info = torchaudio.info(audio_path)
-        return info.num_frames / info.sample_rate
+        return get_audio_duration(audio_path)

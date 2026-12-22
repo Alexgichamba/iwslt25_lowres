@@ -16,8 +16,7 @@ from torch import autocast
 from e2e_st.model.transformer import Transformer
 from e2e_st.audio.audio_preprocessor import LogMelSpec
 from e2e_st.text.text_preprocessor import TranslationPreprocessor
-from e2e_st.text.tokenizer import CustomTokenizer
-from transformers import AutoTokenizer
+from e2e_st.text.tokenizer import CustomTokenizer, load_custom_tokenizer
 from e2e_st.inference import GreedyDecoding
 from e2e_st import metrics
 from e2e_st.utils.schedulers import CosineAnnealingWarmupRestarts, WarmupReduceLROnPlateau
@@ -724,10 +723,9 @@ if __name__ == "__main__":
     # Initialize model, get model config and full config
     model, model_config, full_config = load_or_create_model(args.config)
     print(model)
-    AutoTokenizer.register("custom", None, CustomTokenizer)
     tokenizer_name = full_config.get('tokenizer', "alexgichamba/iwslt25_uncased_4096")
     print(f"Loading tokenizer: {tokenizer_name}")
-    tokenizer = AutoTokenizer.from_pretrained(tokenizer_name, use_fast=True)
+    tokenizer = load_custom_tokenizer(tokenizer_name)
     
     # Set vocab size in the model if necessary
     if model_config.vocab_size != tokenizer.vocab_size:

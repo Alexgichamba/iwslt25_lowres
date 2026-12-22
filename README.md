@@ -1,6 +1,6 @@
 
 # Environment setup
-install ffmpeg as torchaudio backend
+install ffmpeg (used by torchcodec to read audio)
 ``` shell
 sudo apt update && sudo apt install ffmpeg
 ```
